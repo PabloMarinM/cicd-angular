@@ -6,7 +6,7 @@ export interface Task { id: number; title: string; done: boolean; }
 export class TasksService {
   private nextId = 1;
   readonly tasks = signal<Task[]>([]);
-  readonly pending = computed(() => this.tasks().filter(t => t.done).length);
+  readonly pending = computed(() => this.tasks().filter(t => !!t.done).length);
 
   add(title: string): void {
     const clean = title.trim();
