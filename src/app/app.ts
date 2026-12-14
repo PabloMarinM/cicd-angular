@@ -7,7 +7,7 @@ import { TasksService } from './tasks.service';
   selector: 'app-root',
   imports: [TaskForm, TaskList],
   template: `
-    <h1>Mis tareas</h1>
+    <h1>Mis tareas CI/CD</h1>
     <app-task-form (added)="service.add($event)" />
     <app-task-list [tasks]="service.tasks()"
       (toggled)="service.toggle($event)" (removed)="service.remove($event)" />
