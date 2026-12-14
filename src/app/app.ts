@@ -16,4 +16,5 @@ import { TasksService } from './tasks.service';
 })
 export class App {
   readonly service = inject(TasksService);
+  prueba = variableQueNoExiste;   
 }
