@@ -21,4 +21,10 @@ export class TasksService {
   remove(id: number): void {
     this.tasks.update(list => list.filter(t => t.id !== id));
   }
+  clear(): void { this.tasks.set([]); }
+  total(): number { return this.tasks().length; }
+  first(): Task | undefined { return this.tasks()[0]; }
+  titles(): string[] { return this.tasks().map(t => t.title); }
+  completed(): Task[] { return this.tasks().filter(t => t.done); }
+  find(id: number): Task | undefined { return this.tasks().find(t => t.id === id); }
 }
