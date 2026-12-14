@@ -1,12 +1,19 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { TaskForm } from './task-form';
+import { TaskList } from './task-list';
+import { TasksService } from './tasks.service';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
-  templateUrl: './app.html',
-  styleUrl: './app.css'
+  imports: [TaskForm, TaskList],
+  template: `
+    <h1>Mis tareas</h1>
+    <app-task-form (added)="service.add($event)" />
+    <app-task-list [tasks]="service.tasks()"
+      (toggled)="service.toggle($event)" (removed)="service.remove($event)" />
+    <p>Pendientes: {{ service.pending() }}</p>
+  `,
 })
 export class App {
-  protected readonly title = signal('cicd-angular');
+  readonly service = inject(TasksService);
 }
