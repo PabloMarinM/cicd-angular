@@ -1,0 +1,66 @@
+name: Angular CI/CD
+
+# on: cuándo se ejecuta (en PR hacia main y en push a main)
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# jobs: tareas del workflow, cada una en una máquina limpia
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    # permissions: lo mínimo, solo leer el código
+    permissions:
+      contents: read
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Instalar Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Tests y cobertura
+        run: npx ng test --no-watch
+
+      - name: Subir informe de cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cobertura
+          path: coverage/
+
+      - name: Compilar
+        run: npx ng build --base-href /cicd-angular/
+
+      # if: el artefacto de Pages solo se sube en push, no en PR
+      - name: Subir artefacto de Pages
+        if: github.event_name == 'push'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/cicd-angular/browser
+
+  deploy:
+    # needs: solo empieza si build ha terminado bien
+    needs: build
+    # if: solo en push a main
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # permissions: publicar en Pages y verificar la identidad del despliegue
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Desplegar en GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
